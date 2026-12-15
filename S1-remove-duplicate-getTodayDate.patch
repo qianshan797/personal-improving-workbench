@@ -1,8 +1,8 @@
 diff --git a/index.html b/index.html
-index dae4c3a..7d47b55 100644
+index fe7624c..da7fb95 100644
 --- a/index.html
 +++ b/index.html
-@@ -12648,14 +12648,6 @@ CREATE POLICY "allow_all" ON workbench_sync
+@@ -12697,14 +12697,6 @@ CREATE POLICY "allow_all" ON workbench_sync
          }
  
          // ===== 每日快讯（新闻简报）功能 =====

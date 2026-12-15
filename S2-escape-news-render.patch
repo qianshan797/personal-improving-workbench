@@ -1,8 +1,8 @@
 diff --git a/index.html b/index.html
-index dae4c3a..59f57de 100644
+index fe7624c..b29e550 100644
 --- a/index.html
 +++ b/index.html
-@@ -12754,28 +12754,36 @@ CREATE POLICY "allow_all" ON workbench_sync
+@@ -12803,28 +12803,36 @@ CREATE POLICY "allow_all" ON workbench_sync
                      var cardsHtml = subNews.map(function(n) {
                          var unreadBadge = !n.read ? '<span style="color:#FF9500;font-size:12px;">●</span>' : '';
                          var tagsHtml = (n.tags && n.tags.length)
@@ -50,7 +50,7 @@ index dae4c3a..59f57de 100644
                              '<span class="news-group-count">' + subNews.length + ' 条</span>' +
                          '</h4>' +
                          cardsHtml +
-@@ -12784,7 +12792,7 @@ CREATE POLICY "allow_all" ON workbench_sync
+@@ -12833,7 +12841,7 @@ CREATE POLICY "allow_all" ON workbench_sync
  
                  return '\n        <div class="news-big-group">' +
              '<h2 class="news-big-title" style="background:' + bgColor + ';">' +
@@ -59,7 +59,7 @@ index dae4c3a..59f57de 100644
              '</h2>' +
              subSectionsHtml +
          '</div>';
-@@ -17935,6 +17943,23 @@ CREATE POLICY "allow_all" ON workbench_sync
+@@ -18078,6 +18086,23 @@ CREATE POLICY "allow_all" ON workbench_sync
              return div.innerHTML;
          }
  
