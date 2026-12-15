@@ -12697,14 +12697,6 @@ CREATE POLICY "allow_all" ON workbench_sync
         }
 
         // ===== 每日快讯（新闻简报）功能 =====
-        function getTodayDate() {
-            const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-
         // v27 修复：取新闻数据中的最新日期作为"展示日基准"，避免浏览器系统日期不准（如比实际早）导致"永远显示旧日期新闻"
         function getNewsLatestDate() {
             if (!news || news.length === 0) return '';
@@ -12803,28 +12795,36 @@ CREATE POLICY "allow_all" ON workbench_sync
                     var cardsHtml = subNews.map(function(n) {
                         var unreadBadge = !n.read ? '<span style="color:#FF9500;font-size:12px;">●</span>' : '';
                         var tagsHtml = (n.tags && n.tags.length)
-                            ? n.tags.slice(0, 4).map(function(t){ return '<span class="news-card-tag">' + t + '</span>'; }).join('')
+                            ? n.tags.slice(0, 4).map(function(t){ return '<span class="news-card-tag">' + escapeHtml(t) + '</span>'; }).join('')
                             : '';
-                        return '\n                <div class="news-card" id="news-' + n.id + '">' +
+                        var newsId = String(n.id == null ? '' : n.id);
+                        var safeSource = safeHttpUrl(n.source);
+                        var sourceHost = '';
+                        if (safeSource) {
+                            try { sourceHost = new URL(safeSource).hostname.replace(/^www\./, ''); } catch (eHost) { sourceHost = ''; }
+                        }
+                        var titleText = escapeHtml(n.title || '');
+                        var titleHtml = safeSource
+                            ? '<a href="' + escapeAttr(safeSource) + '" target="_blank" rel="noopener noreferrer">' + titleText + '</a>'
+                            : titleText;
+                        return '\n                <div class="news-card" id="news-' + escapeAttr(newsId) + '">' +
                             '<div class="news-card-content">' +
-                                '<div class="news-card-title">' + unreadBadge +
-                                    '<a href="' + n.source + '" target="_blank" rel="noopener noreferrer">' + n.title + '</a>' +
-                                '</div>' +
-                                (n.summary ? '<div class="news-card-summary">' + n.summary + '</div>' : '') +
+                                '<div class="news-card-title">' + unreadBadge + titleHtml + '</div>' +
+                                (n.summary ? '<div class="news-card-summary">' + escapeHtml(n.summary) + '</div>' : '') +
                                 '<div class="news-card-meta">' +
-                                    '<span>' + (n.source ? new URL(n.source).hostname.replace('www.', '') : '') + '</span>' +
+                                    '<span>' + escapeHtml(sourceHost) + '</span>' +
                                     '<div class="news-card-tags">' + tagsHtml + '</div>' +
                                 '</div>' +
                             '</div>' +
                             '<div class="news-card-actions">' +
-                                '<button class="news-card-action primary" onclick="addNewsToMaterials(\'' + n.id + '\')">' + (n.addedToPool ? '已加入' : '加入素材池') + '</button>' +
-                                '<button class="news-card-action secondary" onclick="shareNews(\'' + n.id + '\')">分享</button>' +
+                                '<button class="news-card-action primary" data-news-id="' + escapeAttr(newsId) + '" onclick="addNewsToMaterials(this.getAttribute(\'data-news-id\'))">' + (n.addedToPool ? '已加入' : '加入素材池') + '</button>' +
+                                '<button class="news-card-action secondary" data-news-id="' + escapeAttr(newsId) + '" onclick="shareNews(this.getAttribute(\'data-news-id\'))">分享</button>' +
                             '</div>' +
                         '</div>';
                     }).join('');
                     return '\n            <div class="news-sub-group">' +
-                        '<h4 class="news-sub-title" style="border-left-color:' + subStyle.bg + ';">' +
-                            '<span class="news-group-badge" style="background:' + subStyle.bg + ';">' + sub + '</span>' +
+                        '<h4 class="news-sub-title" style="border-left-color:' + escapeAttr(subStyle.bg) + ';">' +
+                            '<span class="news-group-badge" style="background:' + escapeAttr(subStyle.bg) + ';">' + escapeHtml(sub) + '</span>' +
                             '<span class="news-group-count">' + subNews.length + ' 条</span>' +
                         '</h4>' +
                         cardsHtml +
@@ -12833,7 +12833,7 @@ CREATE POLICY "allow_all" ON workbench_sync
 
                 return '\n        <div class="news-big-group">' +
             '<h2 class="news-big-title" style="background:' + bgColor + ';">' +
-                bg + ' <span class="news-big-count">共 ' + total + ' 条</span>' +
+                escapeHtml(bg) + ' <span class="news-big-count">共 ' + total + ' 条</span>' +
             '</h2>' +
             subSectionsHtml +
         '</div>';
@@ -18076,6 +18076,23 @@ CREATE POLICY "allow_all" ON workbench_sync
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        // 属性上下文转义：escapeHtml 不处理引号，不能直接用于 href/data-*/onclick 等属性
+        function escapeAttr(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // 只放行 http/https，拦截 javascript:、data: 等可执行协议
+        function safeHttpUrl(raw) {
+            var s = String(raw == null ? '' : raw).trim();
+            if (!/^https?:\/\//i.test(s)) return '';
+            try { return new URL(s).href; } catch (e) { return ''; }
         }
 
         function generateId() {
