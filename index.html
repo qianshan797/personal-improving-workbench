@@ -10126,6 +10126,8 @@ CREATE POLICY "allow_all" ON workbench_sync
         const STORAGE_KEY_HEALTH = 'media_workflow_health';
         // v46 新增：页面副标题自定义文案（同步到云端）
         const STORAGE_KEY_PAGE_SUBTITLES = 'media_workflow_page_subtitles';
+        // v55 新增：日常任务"停止生成"标记（按归一化标题记录，纳入云同步）
+        const STORAGE_KEY_STOPPED_DAILY = 'media_workflow_stopped_daily';
         const NAV_DEFAULT_LABELS = {
             home: '主页',
             account: '账号管理',
@@ -10194,7 +10196,8 @@ CREATE POLICY "allow_all" ON workbench_sync
                 'media_workflow_dark_mode', // v50 新增：主题偏好纳入云同步，新设备自动继承
                 'media_workbench_custom_nav', // v41 新增：自定义导航项目纳入云同步
                 'media_workflow_deleted_seeds', // v30 修复：删除记录也同步，避免新设备/刷新后被删账号被云端或种子补回
-                'media_workflow_deleted_tasks' // v31 修复：任务删除记录也同步，避免刷新后被删任务被重新注入
+                'media_workflow_deleted_tasks', // v31 修复：任务删除记录也同步，避免刷新后被删任务被重新注入
+                STORAGE_KEY_STOPPED_DAILY // v55 新增：日常任务停止生成标记也同步，多端行为一致
             ];
             const data = {};
             keys.forEach(k => {
@@ -10489,6 +10492,16 @@ CREATE POLICY "allow_all" ON workbench_sync
                         // 获取本地数据进行智能合并
                         const localRaw = localStorage.getItem(k);
                         const safeLocal = localRaw ? JSON.parse(localRaw) : [];
+                        // v55：先合并"停止生成"标记（本地 + 云端），确保本次任务合并就按最新状态过滤
+                        var stoppedDailyMapTasks = {};
+                        try {
+                            var _localStopRaw = localStorage.getItem(STORAGE_KEY_STOPPED_DAILY);
+                            var _localStopMap = _localStopRaw ? JSON.parse(_localStopRaw) : {};
+                            var _remoteStopRaw = cloudData[STORAGE_KEY_STOPPED_DAILY];
+                            var _remoteStopMap = _remoteStopRaw ? ((typeof _remoteStopRaw === 'string') ? JSON.parse(_remoteStopRaw) : _remoteStopRaw) : {};
+                            stoppedDailyMapTasks = _mergeStoppedDaily(_localStopMap, _remoteStopMap);
+                            localStorage.setItem(STORAGE_KEY_STOPPED_DAILY, JSON.stringify(stoppedDailyMapTasks));
+                        } catch (eStopTasks) { stoppedDailyMapTasks = _readStoppedDaily(); }
                         // v31 修复：读取已删除任务记录，合并时跳过
                         var delTasksRaw2 = localStorage.getItem('media_workflow_deleted_tasks');
                         var delTasksMap2 = {};
@@ -10499,6 +10512,7 @@ CREATE POLICY "allow_all" ON workbench_sync
                         const remoteById = {};
                         safeRemote.forEach(t => { if (t && t.id) remoteById[String(t.id)] = t; });
                         var skippedDelTasks = 0;
+                        var skippedStoppedTemplates = 0;
 
                         // 智能合并：本地已完成/已归档的任务状态优先于云端
                         const merged = [];
@@ -10506,6 +10520,8 @@ CREATE POLICY "allow_all" ON workbench_sync
                             if (!remoteTask || !remoteTask.id) { if (remoteTask) merged.push(remoteTask); return; }
                             // v31 修复：跳过已删除的任务
                             if (isTaskDeleted(remoteTask.id)) { skippedDelTasks++; return; }
+                            // v55：命中停止标记的模板不再从云端合并回来
+                            if (_isStoppedDailyTemplate(remoteTask, stoppedDailyMapTasks)) { skippedStoppedTemplates++; return; }
                             const localTask = localById[String(remoteTask.id)];
                             if (localTask && (localTask.status === 'completed' || localTask.status === 'archived')) {
                                 // 本地有更高级的状态（已完成/已归档），保留本地
@@ -10525,6 +10541,14 @@ CREATE POLICY "allow_all" ON workbench_sync
                         });
                         // 清理自动生成的更新数据任务
                         let cleaned = merged.filter(t => !(t && t.title && t.title.indexOf('更新')===0 && t.title.indexOf(')数据')!==-1));
+                        // v55：命中"停止生成"标记的模板一律丢弃（本地/云端都算），
+                        //      但已完成/已归档以及既有历史实例全部保留
+                        var stoppedTplBefore = cleaned.length;
+                        cleaned = cleaned.filter(t => !_isStoppedDailyTemplate(t, stoppedDailyMapTasks));
+                        var stoppedTplRemoved = stoppedTplBefore - cleaned.length;
+                        if (stoppedTplRemoved > 0) {
+                            console.log('[restoreFromCloudData] v55 停止生成：移除', stoppedTplRemoved, '条已停用的日常模板（历史记录保持不变）');
+                        }
                         // ✅ v42 全维度去重：按 title + isDaily + platform + dueDate + status 去重，
                         //    覆盖多端同步重复、每日任务模板多份、用户手动复制等所有场景；
                         //    保留 id 最小的那条（先创建的），并把重复的 id 写进 deleted_tasks 防止下次 restore 又被加回来
@@ -10537,9 +10561,13 @@ CREATE POLICY "allow_all" ON workbench_sync
                             if (allKey[key]) {
                                 // 同 key 已存在，比 id 大小，保留先创建的（更小的 id）
                                 var existing = allKey[key];
+                                if (String(t.id) === String(existing.id)) {
+                                    return false; // 完全相同的记录，直接丢弃后出现的一条
+                                }
                                 if (String(t.id) < String(existing.id)) {
                                     extraDelTasks[String(existing.id)] = Date.now();
                                     allKey[key] = t;
+                                    return true; // v55 修复：保留 id 更小的这条，避免两条都被丢弃
                                 } else {
                                     extraDelTasks[String(t.id)] = Date.now();
                                 }
@@ -10548,6 +10576,11 @@ CREATE POLICY "allow_all" ON workbench_sync
                             allKey[key] = t;
                             return true;
                         });
+                        // v55：按 id 真正丢弃被判定为重复的记录（含 archived/completed），
+                        //      确保同一条记录只保留最早创建的一份，不会两条都丢
+                        if (Object.keys(extraDelTasks).length > 0) {
+                            cleaned = cleaned.filter(t => !(t && t.id != null && extraDelTasks[String(t.id)]));
+                        }
                         // v53：云端合并后再执行"完成态优先"，丢弃已完成任务的待处理副本
                         // 根因：v42 去重键包含 status，archived 与 pending 两个版本不会互相判重
                         try {
@@ -10593,7 +10626,7 @@ CREATE POLICY "allow_all" ON workbench_sync
                         });
                         const autoRemoved = autoBefore - cleaned.length;
                         if (autoRemoved > 0) console.warn('[restoreFromCloudData] 根据 deleted_tasks 过滤 pending:', autoRemoved, '条');
-                        console.log('[restoreFromCloudData] tasks 智能合并：本地', safeLocal.length, '条 + 云端', safeRemote.length, '条 = 合并后', cleaned.length, '条（跳过已删任务', skippedDelTasks, '个，过滤账号更新', autoRemoved, '个）');
+                        console.log('[restoreFromCloudData] tasks 智能合并：本地', safeLocal.length, '条 + 云端', safeRemote.length, '条 = 合并后', cleaned.length, '条（跳过已删任务', skippedDelTasks, '个，跳过停止生成模板', skippedStoppedTemplates, '个，过滤账号更新', autoRemoved, '个）');
                         localStorage.setItem(k, JSON.stringify(cleaned));
                         return;
                     } catch (e4) { return; }
@@ -10650,6 +10683,22 @@ CREATE POLICY "allow_all" ON workbench_sync
                         return;
                     } catch (eDelT) {
                         console.error('[restoreFromCloudData] deleted_tasks 合并异常:', eDelT);
+                        return;
+                    }
+                }
+                // v55：日常任务"停止生成"标记按最新操作时间合并（停止/恢复都能多端一致）
+                if (k === STORAGE_KEY_STOPPED_DAILY) {
+                    try {
+                        var localStopMap = {};
+                        var localStopStr = localStorage.getItem(k);
+                        if (localStopStr) { try { localStopMap = JSON.parse(localStopStr); } catch(e) { localStopMap = {}; } }
+                        var remoteStopMap = (typeof val === 'string') ? JSON.parse(val) : (val && typeof val === 'object' ? val : {});
+                        var mergedStopMap = _mergeStoppedDaily(localStopMap, remoteStopMap);
+                        localStorage.setItem(k, JSON.stringify(mergedStopMap));
+                        console.log('[restoreFromCloudData] stopped_daily 合并：本地', Object.keys(localStopMap).length, '个 + 云端', Object.keys(remoteStopMap).length, '个 = 合并后', Object.keys(mergedStopMap).length, '个');
+                        return;
+                    } catch (eStopMerge) {
+                        console.error('[restoreFromCloudData] stopped_daily 合并异常:', eStopMerge);
                         return;
                     }
                 }
@@ -13294,6 +13343,55 @@ CREATE POLICY "allow_all" ON workbench_sync
                 .toLowerCase();
         }
 
+        // v55：日常任务"停止生成"标记，按归一化标题记录
+        // 结构：{ [归一化标题]: { stopped: true|false, at: 时间戳 } }
+        // at 用于多端合并时取最新一次"停止/恢复"操作，保证多端行为一致
+        function _readStoppedDaily() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY_STOPPED_DAILY);
+                var map = raw ? JSON.parse(raw) : {};
+                return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+            } catch (e) { return {}; }
+        }
+        function _stoppedEntryAt(entry) {
+            if (entry && typeof entry === 'object') return Number(entry.at) || 0;
+            if (typeof entry === 'number') return entry; // 兼容旧格式：标题 -> 时间戳
+            return 0;
+        }
+        function _setDailyStopped(title, stopped) {
+            var key = _normTaskTitle(title);
+            if (!key) return;
+            var map = _readStoppedDaily();
+            var prevAt = _stoppedEntryAt(map[key]);
+            map[key] = { stopped: !!stopped, at: Math.max(Date.now(), prevAt + 1) };
+            try { localStorage.setItem(STORAGE_KEY_STOPPED_DAILY, JSON.stringify(map)); } catch (e) {}
+        }
+        // 多端合并：同一标题取 at 最新的一次操作（停止或恢复）
+        function _mergeStoppedDaily(localMap, remoteMap) {
+            var out = {};
+            var put = function(map) {
+                if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+                Object.keys(map).forEach(function(k) {
+                    var entry = map[k];
+                    if (!out[k] || _stoppedEntryAt(entry) >= _stoppedEntryAt(out[k])) out[k] = entry;
+                });
+            };
+            put(localMap);
+            put(remoteMap);
+            return out;
+        }
+        // 仅判断"模板"是否命中停止标记，历史/已完成记录不受影响
+        function _isStoppedDailyTemplate(task, stoppedMap) {
+            if (!task || task.isDaily !== true) return false;
+            if (task.status !== 'pending' || task.dueDate) return false;
+            var key = _normTaskTitle(task.title);
+            if (!key) return false;
+            var map = stoppedMap || _readStoppedDaily();
+            var entry = map[key];
+            if (entry && typeof entry === 'object') return entry.stopped === true;
+            return entry != null; // 兼容旧格式
+        }
+
         // v53：日常任务同日去重——同归一化标题 + 同 dueDate 时，只要存在完成态实例，
         // 其余 pending 副本全部丢弃（修复"已完成的任务第二天/刷新后又出现"）
         function _dedupeDailyInstances(list) {
@@ -13348,6 +13446,16 @@ CREATE POLICY "allow_all" ON workbench_sync
             // ✅ 强制从 localStorage 加载最新的 tasks 数据
             // 防止因云同步等操作导致的全局变量 tasks 与 localStorage 不一致
             tasks = getStoredData(STORAGE_KEY_TASKS, initialTasks);
+
+            // v55：读取"停止生成"标记（按归一化标题），第 4、5 步都据此跳过
+            const stoppedDailyMap = _readStoppedDaily();
+            const isStoppedTitle = function(title) {
+                var key = _normTaskTitle(title);
+                if (!key) return false;
+                var entry = stoppedDailyMap[key];
+                if (entry && typeof entry === 'object') return entry.stopped === true;
+                return entry != null; // 兼容旧格式
+            };
 
             console.log('[每日任务] 开始：仅保留用户自定义日常任务，不再自动生成账号更新任务', {
                 today: todayStr,
@@ -13411,6 +13519,8 @@ CREATE POLICY "allow_all" ON workbench_sync
                 // 为没有模板的旧日常任务创建模板
                 const migratedTitles = new Set();
                 dailyTasks.forEach(t => {
+                    // v55：用户已取消日常并停止生成的标题，不再把旧实例提升成模板
+                    if (isStoppedTitle(t.title)) return;
                     if (titlesWithTemplate.has(t.title) || migratedTitles.has(t.title)) return;
                     if (!t.title) return;
                     // 找到该 title 最近的一个实例
@@ -13439,6 +13549,8 @@ CREATE POLICY "allow_all" ON workbench_sync
                 const seenTemplateTitle = {};
                 const dailyTaskTemplates = tasks.filter(t => {
                     if (t.isDaily !== true) return false;
+                    // v55：命中"停止生成"标记的标题不再生成每日实例
+                    if (isStoppedTitle(t.title)) return false;
                     // ✅ 关键修复：只有 pending 状态的任务才能作为模板
                     // 已完成/已归档的实例绝不能被当作模板重新生成
                     if (t.status !== 'pending') return false;
@@ -14002,6 +14114,9 @@ CREATE POLICY "allow_all" ON workbench_sync
             var dueDate = opts.dueDate || null;
 
             if (isDaily) {
+                // v55：重新创建同名日常任务 → 清除该标题的停止生成标记，并清理同标题旧模板
+                _setDailyStopped(title, false);
+                tasks = tasks.filter(t => !(t.isDaily === true && !t.dueDate && t.status === 'pending' && _normTaskTitle(t.title) === _normTaskTitle(title)));
                 var tmpl = {
                     id: generateId(),
                     title: title,
@@ -16207,6 +16322,8 @@ CREATE POLICY "allow_all" ON workbench_sync
                 
                 // ✅ 日常任务模板/实例一致性处理
                 if (isDaily && !wasDaily) {
+                    // v55：重新勾选「日常」→ 清除该标题的停止生成标记
+                    _setDailyStopped(title, false);
                     // 转为日常任务：将当前任务转为模板（清空 dueDate），并生成今日实例
                     task.dueDate = null;
                     // 生成今日实例
@@ -16222,9 +16339,22 @@ CREATE POLICY "allow_all" ON workbench_sync
                     };
                     tasks.push(todayInstance);
                 } else if (!isDaily && wasDaily) {
-                    // 取消日常任务：删除同标题的模板（同时匹配编辑前的原标题，避免改过标题的模板残留）
-                    tasks = tasks.filter(t => !(t.isDaily === true && !t.dueDate && t.status === 'pending' && (t.title === title || t.title === originalTitle)));
-                    // 同时确保当前实例不再是 daily
+                    // v55：取消日常任务 → 写入"停止生成"标记（按归一化标题，含原标题）
+                    // 这样旧 pending 实例即使还在，也不会再被提升成模板或继续生成
+                    _setDailyStopped(title, true);
+                    if (originalTitle && _normTaskTitle(originalTitle) !== _normTaskTitle(title)) {
+                        _setDailyStopped(originalTitle, true);
+                    }
+                    // 只清理不可见的模板本身（历史任务/实例一律保留）
+                    // 标题按归一化比较，避免标点/空格差异导致模板残留
+                    const stopKeys = {};
+                    stopKeys[_normTaskTitle(title)] = true;
+                    stopKeys[_normTaskTitle(originalTitle)] = true;
+                    tasks = tasks.filter(t => {
+                        if (!(t.isDaily === true && !t.dueDate && t.status === 'pending')) return true;
+                        return !stopKeys[_normTaskTitle(t.title)];
+                    });
+                    // 同时确保当前实例不再是 daily（仍作为普通任务保留，不删除历史）
                     task.isDaily = false;
                     task.dueDate = dueDate || getTodayDate();
                 } else {
@@ -16284,17 +16414,25 @@ CREATE POLICY "allow_all" ON workbench_sync
             const isDailyTask = dailyInput ? dailyInput.checked : false;
 
             // 检查是否已存在相同的待处理任务（去重）
-            const isDuplicate = tasks.some(t =>
-                t.status === 'pending' &&
-                t.title === title &&
-                (t.platform || '') === (platform || '')
-            );
+            const isDuplicate = tasks.some(t => {
+                if (t.status !== 'pending') return false;
+                if (t.title !== title) return false;
+                if ((t.platform || '') !== (platform || '')) return false;
+                // v55：新增日常任务时，已有日常记录（模板/今天的实例）不作为"重复待办"判断依据
+                if (isDailyTask && t.isDaily === true) return false;
+                // v55：不可见的日常模板不算"重复待办"，避免阻止用户重新创建同名日常任务
+                if (t.isDaily === true && !t.dueDate) return false;
+                return true;
+            });
             if (isDuplicate) {
                 showToast('已存在相同的待处理任务，请勿重复添加', 'error');
                 return;
             }
 
             if (isDailyTask) {
+                // v55：重新创建同名日常任务 → 清除该标题的停止生成标记，并清理同标题旧模板
+                _setDailyStopped(title, false);
+                tasks = tasks.filter(t => !(t.isDaily === true && !t.dueDate && t.status === 'pending' && _normTaskTitle(t.title) === _normTaskTitle(title)));
                 // ✅ 日常任务：模板本身不设 dueDate（作为模板），同时立即生成今日实例
                 const templateTask = {
                     id: generateId(),
@@ -16307,7 +16445,12 @@ CREATE POLICY "allow_all" ON workbench_sync
                 };
                 tasks.push(templateTask);
                 
-                // 立即为今天生成一个实例，让用户能看到
+                // 立即为今天生成一个实例，让用户能看到（今天已有同名日常实例时不重复添加）
+                const todayStrForAdd = getTodayDate();
+                const hasTodayDaily = tasks.some(t =>
+                    t.isDaily === true && t.dueDate === todayStrForAdd &&
+                    _normTaskTitle(t.title) === _normTaskTitle(title)
+                );
                 const todayInstance = {
                     id: generateId(),
                     title: title,
@@ -16316,9 +16459,9 @@ CREATE POLICY "allow_all" ON workbench_sync
                     status: 'pending',
                     isDaily: true,
                     autoGenerated: false,
-                    dueDate: getTodayDate()
+                    dueDate: todayStrForAdd
                 };
-                tasks.push(todayInstance);
+                if (!hasTodayDaily) tasks.push(todayInstance);
             } else {
                 // 非日常任务：保持原有行为
                 const newTask = {
