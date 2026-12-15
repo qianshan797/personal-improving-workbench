@@ -2,7 +2,7 @@
  * 策略：页面与新闻数据「网络优先」，静态资源「缓存优先」，Supabase 请求完全不缓存。
  * 目的：保证每次打开看到最新代码，同时断网时仍能打开工作台。
  */
-const CACHE = 'grow-workbench-v1';
+const CACHE = 'grow-workbench-v2';
 
 const PRECACHE = [
   './',
