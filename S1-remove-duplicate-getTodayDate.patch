@@ -1,0 +1,19 @@
+diff --git a/index.html b/index.html
+index dae4c3a..7d47b55 100644
+--- a/index.html
++++ b/index.html
+@@ -12648,14 +12648,6 @@ CREATE POLICY "allow_all" ON workbench_sync
+         }
+ 
+         // ===== 每日快讯（新闻简报）功能 =====
+-        function getTodayDate() {
+-            const d = new Date();
+-            const y = d.getFullYear();
+-            const m = String(d.getMonth() + 1).padStart(2, '0');
+-            const day = String(d.getDate()).padStart(2, '0');
+-            return `${y}-${m}-${day}`;
+-        }
+-
+         // v27 修复：取新闻数据中的最新日期作为"展示日基准"，避免浏览器系统日期不准（如比实际早）导致"永远显示旧日期新闻"
+         function getNewsLatestDate() {
+             if (!news || news.length === 0) return '';
