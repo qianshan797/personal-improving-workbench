@@ -3466,6 +3466,16 @@ window.__newsFetchPromise = (function() {
             background: var(--primary-dark);
         }
 
+        .modal-btn.danger {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--danger);
+            margin-right: auto;
+        }
+
+        .modal-btn.danger:hover {
+            background: rgba(255, 59, 48, 0.18);
+        }
+
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -9713,6 +9723,7 @@ window.__newsFetchPromise = (function() {
                 </div>
             </div>
             <div class="modal-actions">
+                <button class="modal-btn danger" onclick="deleteTaskFromEditModal()">删除</button>
                 <button class="modal-btn cancel" onclick="closeEditTaskModal()">取消</button>
                 <button class="modal-btn confirm" onclick="saveEditedTask()">保存</button>
             </div>
@@ -16296,6 +16307,14 @@ CREATE POLICY "allow_all" ON workbench_sync
         function closeEditTaskModal() {
             document.getElementById('editTaskModal').classList.remove('active');
             document.body.style.overflow = '';
+        }
+
+        // 编辑弹窗内直接删除：先关弹窗，再走统一的删除确认流程
+        function deleteTaskFromEditModal() {
+            const id = document.getElementById('editTaskId').value;
+            if (!id) return;
+            closeEditTaskModal();
+            deleteTask(id);
         }
 
         function saveEditedTask() {
