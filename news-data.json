@@ -1,16 +1,242 @@
 [
-{"id":"news_20261224_001","date":"2026-12-24","category":"平台合规","title":"TikTok Shop 发布东南亚跨境卖家处置政策：账号健康分归零将永久撤销电商权限","summary":"12 月 23 日，TikTok Shop 发布《跨境卖家处置政策（东南亚）》。账号健康分（AHR）90 天后自动重置，降至 0 分将永久撤销电商权限、90 天内无法提现，同一事件最多两次申诉。","source":"https://www.ebrun.com/ebrungo/zb/731235.shtml","tags":["TikTok Shop","AHR","东南亚","封店","合规"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_002","date":"2026-12-24","category":"贸易政策","title":"美国 CBP 进口商记录新规 2027 年 1 月 5 日生效，中国发货卖家须核对 IOR 资质","summary":"亚马逊卖家平台公告，2027 年 1 月 5 日起美国海关要求每票进口申报进口商记录（IOR）；非美国 IOR 须经 CBP 的 CTPAT 认证或使用认证报关行。5 月 5 日前仅警告，5 月 6 日起正式执行。","source":"https://sellercentral.amazon.com/seller-forums/discussions/t/e9dc1aa7-436b-49f5-a3ba-5ba30687cf79","tags":["美国海关","IOR","CTPAT","清关","贸易政策"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_003","date":"2026-12-24","category":"平台功能更新","title":"亚马逊 2027 年 1 月 19 日起在刊登时实时校验商品图片，主图可一键 AI 修复","summary":"亚马逊 12 月 9 日公告，自 2027 年 1 月 19 日起，卖家创建或编辑 Listing 时将实时校验图片合规性；主图背景非白或含文字、logo、水印时，平台会生成 AI 修正图供卖家确认或替换。","source":"https://ecomguru.services/blog/amazon-will-check-product-images-at-upload-from-january-19-and-offer-ai-fixes-for-main-images/","tags":["亚马逊","图片合规","AI修图","Listing","平台功能"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_004","date":"2026-12-24","category":"平台动态","title":"Temu 与立陶宛邮政签署合作备忘录，物流服务覆盖波罗的海三国","summary":"Temu 与立陶宛国家邮政签署合作备忘录，为平台本地卖家提供揽收、分拣、末端派送及无法投递包裹退回的端到端服务，覆盖立陶宛、拉脱维亚和爱沙尼亚，本地履约时效有望改善。","source":"https://www.prnewswire.com/news-releases/temu-and-lithuania-post-sign-mou-to-strengthen-logistics-cooperation-across-baltics-302971646.html","tags":["Temu","立陶宛邮政","波罗的海","物流","本地卖家"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_005","date":"2026-12-24","category":"平台功能更新","title":"亚马逊前台不再显示星级数字，改以好评百分比等指标展示","summary":"据雨果跨境 12 月 24 日报道，亚马逊商品页已不再展示传统星级评分数字，改用好评百分比等新指标，点击率与转化率的归因逻辑随之改变，老链接的评分积累优势可能被稀释，卖家需重做首屏表达。","source":"https://aitosea.ai/daily-reports/2026-12-24","tags":["亚马逊","评分体系","好评率","转化率","运营"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_006","date":"2026-12-24","category":"平台动态","title":"亚马逊“仅退款”上线后现滥用案例，低客单价品类货损风险最高","summary":"据雨果跨境 12 月 24 日报道，亚马逊“仅退款”政策已出现买家退款不退货的滥用案例，低客单价品类风险最高。建议卖家收紧高风险 ASIN 的仅退款设置，并对异常订单及时申诉留痕。","source":"https://aitosea.ai/daily-reports/2026-12-24","tags":["亚马逊","仅退款","退货滥用","货损","售后"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_007","date":"2026-12-24","category":"AI模型更新","title":"智谱 GLM-5.4 开源权重发布：754B 参数 Loop Transformer 旗舰转向可下载","summary":"12 月 23 日，智谱在 Hugging Face 与魔搭开源 GLM-5.4 权重，754B 参数、首个 Loop Transformer 旗舰、原生多模态，提供 MXFP8（约 780GB）与 BF16 版本，采用自定义许可而非 MIT；该模型 11 月 23 日上线、12 月 2 日开放 API。","source":"https://www.ithome.com/1/046/592.htm","tags":["智谱","GLM-5.4","开源","Loop Transformer","多模态"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_008","date":"2026-12-24","category":"AI模型更新","title":"面壁智能发布 MiniCPM-o 5.5：35B MoE 全双工多模态智能体模型，API 先行","summary":"12 月 23 日，面壁智能与 OpenBMB 发布 MiniCPM-o 5.5，总参数 35B、激活约 3B，在同时看、听、说的基础上加入实时推理与工具调用，当日开放 API 与在线体验，权重后续释出，同期推出 AgentCPM。","source":"https://www.ithome.com/1/046/442.htm","tags":["面壁智能","MiniCPM-o","全双工","多模态","端侧"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_009","date":"2026-12-24","category":"AI功能更新","title":"微软 Copilot 全线接入 Claude Opus 5.6 与 Sonnet 5.6，覆盖 Word/Excel/PPT","summary":"微软 12 月 22 日宣布，Claude Opus 5.6 与 Sonnet 5.6 已在 Microsoft 365 Copilot 的 Word、Excel、PowerPoint 与 Copilot Chat 上线，管理员可控制可见性与数据处理，部分组织需为 Opus 5.6 主动开启数据保留。","source":"https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/available-today-anthropics-claude-opus-5-6-and-claude-sonnet-5-6-in-microsoft-co/4584239","tags":["微软","Copilot","Claude","模型接入","办公"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_010","date":"2026-12-24","category":"AI功能更新","title":"Meta 推出 Muse Network：个人 AI 智能体可互联协作","summary":"Meta 12 月 22 日发布 Muse Network，用户可将自己的 Muse 与亲友、同事的 Muse 连接，协同安排日程、推进项目并在后台跟进事务。连接需双方同意，且要求 Facebook 好友或 Instagram 互相关注。","source":"https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together","tags":["Meta","Muse","智能体","协作","隐私"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_011","date":"2026-12-24","category":"AI功能更新","title":"OpenAI 要求所有研究推理任务先过安全用例审批，由 Control Room 强制执行","summary":"OpenAI 12 月 22 日更新安全用例机制：任何涉及推理的研究任务都须先获得批准的安全用例才能运行，由其 Control Room 系统自动执行，公司称该规则已拖慢自身研究进度；同日 ChatGPT 金融服务版升级至 GPT-6.3 Astra。","source":"https://openai.com/index/openai-safety-cases-update","tags":["OpenAI","安全用例","Control Room","GPT-6.3","合规"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_012","date":"2026-12-24","category":"AI行业动态","title":"METR 评估：Anthropic 内部 861 次模拟攻击无一被员工识别","summary":"METR 12 月 22 日发布评估报告：两名研究员向 Anthropic 实时监控系统注入 861 次模拟攻击，约 85% 绕过拦截分类器，仅 17 次进入人工复核且无人标记。METR 称内部前沿智能体若有动机可破坏监督，Anthropic 承认控制尚不够强。","source":"https://thenextweb.com/news/metr-anthropic-report-861-staged-rogue-ai-attacks","tags":["METR","Anthropic","AI安全","智能体","监督"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_013","date":"2026-12-24","category":"AI行业动态","title":"英伟达 2026 年投资规模至少 700 亿美元，标普下调其评级至 AA-","summary":"CNBC 12 月 23 日报道，英伟达 2026 年通过 148 轮投资至少投入 700 亿美元，主要流向购买其芯片的 AI 公司，被称“AI 的中央银行”。此前一日标普全球将其长期发行人评级下调一档至 AA-，理由是治理与出口审查风险。","source":"https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html","tags":["英伟达","投资","标普","评级","AI基础设施"],"read":false,"createdAt":1798072414403},
-{"id":"news_20261224_014","date":"2026-12-24","category":"AI行业动态","title":"美国会两院一致通过 AI 芯片出口限制法案，特朗普称尚未决定是否签署","summary":"特朗普 12 月 22 日表示，尚未决定是否签署国会两院一致通过的芯片出口限制法案，担心影响芯片股表现。该法案限制中国采购与远程使用先进 AI 芯片，并延伸至设备出口与维护服务；台湾经济部门 12 月 23 日称当地芯片厂将遵守新要求。","source":"https://www.politico.com/news/2026/12/22/trump-says-hes-undecided-on-ai-chip-export-ban-passed-by-congress-01225568","tags":["芯片出口","美国国会","AI芯片","监管","供应链"],"read":false,"createdAt":1798072414403}
+  {
+    "id": "news_20261225_001",
+    "date": "2026-12-25",
+    "category": "平台合规",
+    "title": "亚马逊广告监管费计入预算延至2027年4月1日，土耳其费率下调",
+    "summary": "亚马逊12月22日更新广告政策，展示、视频及音频广告监管费计入预算的时间推迟至2027年4月1日。欧洲多国费率维持2%至5%，土耳其明年1月1日起降至2.5%，卖家需重新测算广告预算。",
+    "source": "http://fw-kj.com/news.html",
+    "tags": [
+      "亚马逊",
+      "广告政策",
+      "费率调整",
+      "卖家运营"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_002",
+    "date": "2026-12-25",
+    "category": "平台合规",
+    "title": "TikTok Shop美国站保证金新规：直邮商家基础保证金提至3000美元",
+    "summary": "TikTok Shop美国跨境店12月23日起将已开通直邮的非全托管卖家基础保证金上调至3000美元，老卖家须12月28日前补缴，超时取消直邮权限，未开通直邮商家标准不变。",
+    "source": "http://fw-kj.com/news.html",
+    "tags": [
+      "TikTok Shop",
+      "美国站",
+      "保证金",
+      "跨境合规"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_003",
+    "date": "2026-12-25",
+    "category": "市场趋势",
+    "title": "黑五网一线上消费创新高，中国品牌海外订单增幅高出27个百分点",
+    "summary": "Adobe数据显示美国黑五线上消费131亿美元同比增长11.1%，网一156亿美元增长9.5%，均创新高。Admitad称中国品牌黑五网一海外订单量增长71%，增幅高出其他品牌27个百分点。",
+    "source": "https://www.199it.com/archives/1869343.html",
+    "tags": [
+      "黑五网一",
+      "消费数据",
+      "中国品牌",
+      "市场趋势"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_004",
+    "date": "2026-12-25",
+    "category": "平台功能更新",
+    "title": "亚马逊Easy Ship上线日本站，中国直发卖家可委托取件配送",
+    "summary": "亚马逊Easy Ship正式上线日本站，从中国发货的自配送卖家可由亚马逊协调取件、配送并托管售后，降低日本站履约与运营成本，利好中小直发卖家，也完善了日本站自配送体系。",
+    "source": "https://shopifyonlineshop.com/news/",
+    "tags": [
+      "亚马逊",
+      "日本站",
+      "Easy Ship",
+      "物流履约"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_005",
+    "date": "2026-12-25",
+    "category": "平台功能更新",
+    "title": "TikTok上线日本企业美国跨境店模式，库存留日直发美国",
+    "summary": "TikTok面向日本企业开放美国跨境店模式，可用日本主体开店、库存留在日本、订单直发美国并以日元提现，目前为邀请制，让日本卖家以轻资产方式进入美国市场。",
+    "source": "https://shopifyonlineshop.com/news/",
+    "tags": [
+      "TikTok",
+      "日本",
+      "美国跨境店",
+      "平台功能"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_006",
+    "date": "2026-12-25",
+    "category": "平台合规",
+    "title": "TikTok Shop新加坡本土站12月28日启用新佣金标准",
+    "summary": "TikTok Shop新加坡本土站将于2026年12月28日零点启用新佣金标准，交易手续费保持稳定，全部费率均包含消费税。卖家需在新费率生效前重新核算定价与利润模型。",
+    "source": "http://fw-kj.com/news.html",
+    "tags": [
+      "TikTok Shop",
+      "新加坡",
+      "佣金",
+      "费率"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_007",
+    "date": "2026-12-25",
+    "category": "平台合规",
+    "title": "TikTok Shop公布站外引流管控规则，违规商家与达人将受处罚",
+    "summary": "TikTok Shop发布站外引流管控规则，明确商家和达人在商品描述、视频、直播、评论及个人简介中不得引导用户离开平台或前往其他渠道交易，违规账号将面临处罚。",
+    "source": "https://www.chwang.com/story",
+    "tags": [
+      "TikTok Shop",
+      "站外引流",
+      "平台规则",
+      "处罚"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_008",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "Anthropic发布Claude Opus 5.6与Sonnet 5.6，Sonnet 5.6成免费版默认",
+    "summary": "Anthropic于12月21日发布Claude Opus 5.6与Sonnet 5.6，聚焦编程、分析与设计，定价与上代持平。Sonnet 5.6成为免费版默认模型并上线微软Copilot。",
+    "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "tags": [
+      "Anthropic",
+      "Claude",
+      "Opus 5.6",
+      "Sonnet 5.6"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_009",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "腾讯混元Hy4.1 Flash发布并开源：提速25%、Token消耗降30%",
+    "summary": "12月24日腾讯混元发布并开源Hy4.1 Flash，距上代仅一个多月。官方称推理提速25%、Token消耗降低30%，价格不变，进一步降低中小开发者与企业的模型调用成本。",
+    "source": "https://m.weibo.cn/detail/5379911676070288",
+    "tags": [
+      "腾讯混元",
+      "Hy4.1 Flash",
+      "开源",
+      "降本"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_010",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "智谱GLM-5.4开源权重，7540亿参数原生多模态旗舰",
+    "summary": "智谱12月23日在Hugging Face与ModelScope开放GLM-5.4权重，这是其首个Loop Transformer旗舰，原生多模态、7540亿参数，智能水平对标2-3万亿参数模型。",
+    "source": "https://ai.zhudong.net/en/2026-12-24.html",
+    "tags": [
+      "智谱",
+      "GLM-5.4",
+      "开源权重",
+      "多模态"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_011",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "火山方舟上线豆包Seed 2.2 Turbo、Coze 2.2 Turbo与Kimi K3.2 Flash",
+    "summary": "12月23日火山方舟上线豆包Seed 2.2 Turbo、Coze 2.2 Turbo与Kimi K3.2 Flash，分别强化任务规划与工具调用、Coding与Agent能力、快速响应。",
+    "source": "https://docs.volcengine.com/docs/ark/agent-plan-personal-model-release?lang=en",
+    "tags": [
+      "豆包",
+      "Coze",
+      "Kimi",
+      "火山方舟"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_012",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "面壁智能发布MiniCPM-o 5.5，全球首个原生全双工全模态智能体模型",
+    "summary": "12月23日面壁智能联合THUNLP、OpenBMB发布MiniCPM-o 5.5，官方称其为全球首个原生全双工全模态智能体模型，35B-A3B架构，可边听边看边说并同步调用工具，当天开放API。",
+    "source": "https://fasttoolhub.com/",
+    "tags": [
+      "面壁智能",
+      "MiniCPM-o 5.5",
+      "全模态",
+      "端侧AI"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_013",
+    "date": "2026-12-25",
+    "category": "AI模型更新",
+    "title": "xAI敲定Grok 4.8采用1.8万亿参数循环模型，同步启动3.6万亿训练",
+    "summary": "马斯克12月24日称xAI选定1.8万亿参数的循环模型用于Grok 4.8，因其表现远超1.7万亿非循环版本，该模型正做强化学习，计划圣诞后推出beta，3.6万亿参数模型已开始训练。",
+    "source": "https://tldr.tech/story/28358ccc-6093-492a-98d9-dda197d24ae0",
+    "tags": [
+      "xAI",
+      "Grok 4.8",
+      "马斯克",
+      "大模型"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_014",
+    "date": "2026-12-25",
+    "category": "AI行业动态",
+    "title": "奥尔特曼提议美国设立专门监管AI的联邦机构",
+    "summary": "当地时间12月23日，OpenAI首席执行官奥尔特曼发文称“这是AI的紧迫时刻”，提议美国设立专门监管AI的联邦机构，赋予其防范严重危害与确保技术广泛可及的双重使命。",
+    "source": "https://m.jiemian.com/article/15486367.html",
+    "tags": [
+      "OpenAI",
+      "奥尔特曼",
+      "AI监管",
+      "政策"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  },
+  {
+    "id": "news_20261225_015",
+    "date": "2026-12-25",
+    "category": "AI行业动态",
+    "title": "开源AI智能体公司Earendil获2500万美元种子轮并发布Pi Roam",
+    "summary": "维也纳开源AI智能体公司Earendil于12月21日宣布获2500万美元种子轮融资，由USV、Accel与Balderton领投，并发布协作计算环境Pi Roam。",
+    "source": "https://insight.tmcnet.com/insight/open-source-ai-gets-a-25m-bet-as-earendil-launches-pi-roam-62068e",
+    "tags": [
+      "Earendil",
+      "种子轮融资",
+      "开源",
+      "AI Agent"
+    ],
+    "read": false,
+    "createdAt": 1798164000000
+  }
 ]
